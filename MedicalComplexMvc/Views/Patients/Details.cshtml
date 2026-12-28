@@ -1,0 +1,53 @@
+@model PatientPage
+@{ var p = Model.Patient; ViewData["Title"] = p.FullName; }
+<div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">@p.FullName <small class="text-muted">@p.PatientNumber</small></h1>
+    <div class="d-flex gap-2">
+        <a asp-controller="Appointments" asp-action="Book" asp-route-patientId="@p.PatientId" class="btn btn-primary">@L["Book appointment"]</a>
+        <a asp-action="Edit" asp-route-id="@p.PatientId" class="btn btn-outline-secondary">@L["Edit"]</a>
+        <form asp-action="Delete" asp-route-id="@p.PatientId" method="post" data-confirm="@L["Remove this patient from the active list? Medical history is kept."]"><button class="btn btn-outline-danger">@L["Remove"]</button></form>
+    </div>
+</div>
+<div class="card mb-4"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">@L["Phone"]</dt><dd class="col-sm-9">@p.Phone</dd>
+    <dt class="col-sm-3">@L["Birth date"]</dt><dd class="col-sm-9">@p.DateOfBirth.ToString("yyyy-MM-dd") (@L[p.Gender])</dd>
+    <dt class="col-sm-3">@L["Email"]</dt><dd class="col-sm-9">@(p.Email ?? "-")</dd>
+    <dt class="col-sm-3">@L["Address"]</dt><dd class="col-sm-9">@(p.Address ?? "-")</dd>
+    <dt class="col-sm-3">@L["Medical history"]</dt><dd class="col-sm-9" style="white-space: pre-wrap">@(p.MedicalHistory ?? "-")</dd>
+</dl></div></div>
+
+<div class="d-flex justify-content-between"><h2 class="h5">@L["Guardians and emergency contacts"]</h2><a asp-controller="RelatedPersons" asp-action="Create" asp-route-patientId="@p.PatientId" class="btn btn-sm btn-outline-primary">@L["Add"]</a></div>
+<table class="table table-sm mb-4">
+    @foreach (var r in Model.Related)
+    {
+        <tr><td>@L[r.RelationType]</td><td>@r.FullName (@r.Relationship)</td><td>@r.Phone</td>
+            <td class="d-flex gap-1"><a asp-controller="RelatedPersons" asp-action="Edit" asp-route-id="@r.RelatedPersonId" class="btn btn-sm btn-outline-secondary">@L["Edit"]</a>
+                <form asp-controller="RelatedPersons" asp-action="Delete" asp-route-id="@r.RelatedPersonId" method="post" data-confirm="@L["Remove this contact?"]"><button class="btn btn-sm btn-outline-danger">@L["Remove"]</button></form></td></tr>
+    }
+</table>
+
+<h2 class="h5">@L["Visits"]</h2>
+@foreach (var v in Model.Visits)
+{
+    <div class="card mb-2"><div class="card-body">
+        <div class="text-muted small">@Me.Local(v.VisitDateTime) - @v.Doctor?.FullName <a asp-controller="Visits" asp-action="Details" asp-route-id="@v.VisitId">@L["details"]</a></div>
+        <div><strong>@L["Diagnosis:"]</strong> <span style="white-space: pre-wrap">@v.Diagnosis</span></div>
+        <div><strong>@L["Treatment:"]</strong> <span style="white-space: pre-wrap">@v.Treatment</span></div>
+    </div></div>
+}
+@if (!Model.Visits.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No recorded visits."]</p></div> }
+
+<h2 class="h5 mt-4">@L["Appointments"]</h2>
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Time"]</th><th>@L["Doctor"]</th><th>@L["Clinic"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    @foreach (var a in Model.Appointments)
+    {
+        <tr><td>@a.Number</td><td>@Me.Local(a.Start)</td><td>@a.DoctorName</td><td>@a.ClinicName</td><td>@L[a.Status]</td>
+            <td>@if (a.Status == "Booked") { <a asp-controller="Appointments" asp-action="Reschedule" asp-route-id="@a.AppointmentId" class="btn btn-sm btn-outline-secondary">@L["Reschedule"]</a> }</td></tr>
+    }
+</table>
+
+<div class="d-flex justify-content-between mt-4"><h2 class="h5">@L["Attachments"]</h2>
+    <div class="d-flex gap-2"><a asp-controller="Attachments" asp-action="Index" asp-route-patientId="@p.PatientId" class="btn btn-sm btn-outline-secondary">@L["Manage"]</a>
+        <a asp-controller="Attachments" asp-action="Upload" asp-route-patientId="@p.PatientId" class="btn btn-sm btn-outline-primary">@L["Upload"]</a></div></div>
+<ul>@foreach (var f in Model.Attachments) { <li><a asp-controller="Attachments" asp-action="Download" asp-route-id="@f.AttachmentId">@f.FileName</a> (@L[f.FileType])</li> }</ul>

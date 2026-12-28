@@ -1,0 +1,14 @@
+@model DoctorAccount
+@{ ViewData["Title"] = L["Doctor account"].Value; }
+@{ var lastLogin = Model.LastLoginAt is { } lt ? Me.Local(lt) : L["never"].Value; }
+<h1 class="h3 mb-3">@L["Account of {0}", Model.Doctor?.FullName ?? ""]</h1>
+<p>@L["Username:"] <strong>@Model.Username</strong> - @L["Last sign-in: {0}", lastLogin] - @L["Failed attempts: {0}", Model.FailedLoginCount]</p>
+<form asp-action="Account" asp-route-id="@Model.DoctorId" method="post" class="col-md-5">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label class="form-label">@L["Status"]</label>
+        <select name="status" class="form-select">
+            @foreach (var s in new[] { "Active", "Inactive", "Locked" }) { <option value="@s" selected="@(Model.Status == s)">@L[s]</option> }
+        </select></div>
+    <div class="mb-3"><label class="form-label">@L["New password (leave empty to keep the current one)"]</label><input name="newPassword" type="password" class="form-control" autocomplete="new-password" /></div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Index" class="btn btn-link">@L["Back"]</a>
+</form>

@@ -1,0 +1,35 @@
+@model BookPage
+@{ var rescheduling = Model.AppointmentId is not null; ViewData["Title"] = rescheduling ? L["Reschedule appointment"].Value : L["Book appointment"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"] <small class="text-muted">@Model.PatientName</small></h1>
+<form method="get" asp-action="@(rescheduling ? "Reschedule" : "Book")" class="row g-2 mb-3">
+    @if (rescheduling) { <input type="hidden" name="id" value="@Model.AppointmentId" /> } else { <input type="hidden" name="patientId" value="@Model.PatientId" /> }
+    <div class="col-auto"><input type="date" name="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-auto">
+        <select name="doctorId" class="form-select">
+            <option value="">@L["All doctors"]</option>
+            @foreach (var d in Model.Doctors) { <option value="@d.DoctorId" selected="@(Model.DoctorId == d.DoctorId)">@d.FullName (@d.Specialty)</option> }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">@L["Find slots"]</button></div>
+</form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Time"]</th><th>@L["Doctor"]</th><th>@L["Clinic"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Slots)
+    {
+        <tr><td>@Me.Local(s.Start, "HH:mm") - @Me.Local(s.End, "HH:mm")</td><td>@s.DoctorName</td><td>@s.ClinicName</td>
+            <td>
+                @if (rescheduling)
+                {
+                    <form asp-action="Reschedule" asp-route-id="@Model.AppointmentId" method="post" data-confirm="@L["Move the appointment to this slot?"]"><input type="hidden" name="slotId" value="@s.SlotId" /><button class="btn btn-sm btn-primary">@L["Choose"]</button></form>
+                }
+                else
+                {
+                    <form asp-action="Book" method="post" data-confirm="@L["Book this slot?"]"><input type="hidden" name="patientId" value="@Model.PatientId" /><input type="hidden" name="slotId" value="@s.SlotId" /><button class="btn btn-sm btn-primary">@L["Book"]</button></form>
+                }
+            </td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Slots.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No free slots for this day."]</p></div> }
+<a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-link">@L["Back to patient"]</a>

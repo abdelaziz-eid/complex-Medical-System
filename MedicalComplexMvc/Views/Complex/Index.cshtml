@@ -1,0 +1,26 @@
+@model MedicalComplex
+@{ ViewData["Title"] = L["Complex settings"].Value; var contacts = (List<ComplexContact>)ViewBag.Contacts; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@Model.Name</h1><a asp-action="Edit" class="btn btn-primary">@L["Edit"]</a></div>
+<dl class="row">
+    <dt class="col-sm-3">@L["Code"]</dt><dd class="col-sm-9">@Model.Code</dd>
+    <dt class="col-sm-3">@L["Address"]</dt><dd class="col-sm-9">@Model.Address</dd>
+    <dt class="col-sm-3">@L["Description"]</dt><dd class="col-sm-9">@(Model.Description ?? "-")</dd>
+    <dt class="col-sm-3">@L["Website"]</dt><dd class="col-sm-9">@(Model.Website ?? "-")</dd>
+    <dt class="col-sm-3">@L["License"]</dt><dd class="col-sm-9">@(Model.MedicalLicenseNumber ?? "-")</dd>
+    <dt class="col-sm-3">@L["Opening date"]</dt><dd class="col-sm-9">@(Model.OpeningDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+    <dt class="col-sm-3">@L["Time zone"]</dt><dd class="col-sm-9">@Model.TimeZoneId</dd>
+    <dt class="col-sm-3">@L["Status"]</dt><dd class="col-sm-9">@L[Model.Status]</dd>
+</dl>
+<h2 class="h5">@L["Phones and emails"]</h2>
+<table class="table table-sm w-auto">
+    @foreach (var c in contacts)
+    {
+        <tr><td>@L[c.ContactType]</td><td>@c.ContactValue</td>
+            <td><form asp-action="DeleteContact" asp-route-id="@c.ContactId" method="post" data-confirm="@L["Remove this contact?"]"><button class="btn btn-sm btn-outline-danger">@L["Remove"]</button></form></td></tr>
+    }
+</table>
+<form asp-action="AddContact" method="post" class="row g-2">
+    <div class="col-auto"><select name="contactType" class="form-select"><option value="Phone">@L["Phone"]</option><option value="Email">@L["Email"]</option></select></div>
+    <div class="col-auto"><input name="contactValue" class="form-control" placeholder="@L["Value"]" required /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">@L["Add"]</button></div>
+</form>

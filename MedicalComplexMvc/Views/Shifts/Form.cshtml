@@ -1,0 +1,15 @@
+@model ShiftForm
+@{ var isNew = Model.ShiftId == 0; ViewData["Title"] = isNew ? L["New shift"].Value : L["Edit shift"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<p class="text-muted">@L["Times are in your complex's local time zone ({0}). Doctors choose which shifts to book.", Me.TimeZoneId]</p>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (long?)null : Model.ShiftId)" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    @if (isNew) { <div class="mb-3"><label asp-for="ClinicId" class="form-label"></label><select asp-for="ClinicId" asp-items="(SelectList)ViewBag.Clinics" class="form-select"></select></div> }
+    else { <input type="hidden" asp-for="ClinicId" /> }
+    <div class="mb-3"><label asp-for="Date" class="form-label"></label><input asp-for="Date" type="date" class="form-control" /></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="StartTime" class="form-label"></label><input asp-for="StartTime" type="time" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="EndTime" class="form-label"></label><input asp-for="EndTime" type="time" class="form-control" /></div>
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

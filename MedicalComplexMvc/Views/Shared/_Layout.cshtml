@@ -1,0 +1,83 @@
+@{
+    var isAr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var other = isAr ? "en" : "ar";
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+    var isOwner = Me.Role == Roles.Owner;
+    string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string Initials(string n) => string.Concat(n.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+    var ownerNav = new (string C, string A, string Icon, string Label)[]
+    {
+        ("Home", "Index", "grid", "Overview"), ("Complex", "Index", "settings", "Complex settings"), ("Clinics", "Index", "heart", "Clinics"),
+        ("Doctors", "Index", "doctor", "Doctors"), ("Assignments", "Index", "users", "Doctor assignments"),
+        ("ShiftTemplates", "Index", "clipboard", "Shift templates"), ("Shifts", "Index", "calendar", "Shifts")
+    };
+    var doctorNav = new (string C, string A, string Icon, string Label)[]
+    {
+        ("Home", "Index", "grid", "Overview"), ("Appointments", "Index", "calendar", "My appointments"), ("Patients", "Index", "users", "Patients"),
+        ("Visits", "Index", "clipboard", "My visits"), ("Shifts", "Available", "clock", "My shifts"),
+        ("Availability", "Index", "check", "My availability"), ("Slots", "Index", "grid", "My slots")
+    };
+    var nav = isOwner ? ownerNav : doctorNav;
+}
+<!DOCTYPE html>
+<html lang="@(isAr ? "ar" : "en")" dir="@(isAr ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - @Me.ComplexName</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/@(isAr ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+    <button type="button" class="scrim" id="scrim" hidden aria-label="@L["Menu"]"></button>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <div class="brand-mark">@Icons.Svg("heart")</div>
+            <span><strong>@Me.ComplexName</strong><small>@L["MEDICAL COMPLEX"]</small></span>
+        </a>
+        <nav>
+            <span class="nav-label">@(isOwner ? L["MANAGEMENT"] : L["WORKSPACE"])</span>
+            @foreach (var n in nav)
+            {
+                <a class="@Active(n.C)" asp-controller="@n.C" asp-action="@n.A">@Icons.Svg(n.Icon)<span>@L[n.Label]</span></a>
+            }
+        </nav>
+        <div class="sidebar-user">
+            <span class="avatar small">@Initials(Me.DisplayName)</span>
+            <span><strong>@Me.DisplayName</strong><small>@(isOwner ? L["Complex owner"] : L["Doctor"])</small></span>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" aria-label="@L["Sign out"]" title="@L["Sign out"]">@Icons.Svg("logout")</button></form>
+        </div>
+    </aside>
+    <div class="workspace">
+        <header>
+            <button type="button" class="mobile-menu" id="menuOpen" aria-label="@L["Menu"]">@Icons.Svg("menu")</button>
+            <form class="global-search" method="get" asp-controller="@(isOwner ? "Doctors" : "Patients")" asp-action="Index">
+                @Icons.Svg("search")
+                <input name="q" placeholder="@(isOwner ? L["Search doctors or specialties..."] : L["Search patients by name, phone or number..."])" aria-label="Search" />
+            </form>
+            <div class="header-actions">
+                <form asp-controller="Language" asp-action="Set" method="post" class="m-0">
+                    <input type="hidden" name="culture" value="@other" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="language">@(isAr ? "English" : "العربية")</button>
+                </form>
+                <div class="header-user">
+                    <span class="avatar small">@Initials(Me.DisplayName)</span>
+                    <span><strong>@Me.DisplayName</strong><small>@(isOwner ? L["Complex owner"] : L["Doctor"])</small></span>
+                </div>
+            </div>
+        </header>
+        <main class="content">
+            @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+            @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

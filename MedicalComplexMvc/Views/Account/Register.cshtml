@@ -1,0 +1,27 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = L["Create a medical complex"].Value;
+    var isAr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<div class="auth-simple">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 m-0">@L["Create a medical complex"]</h1>
+        <form asp-controller="Language" asp-action="Set" method="post" class="m-0">
+            <input type="hidden" name="culture" value="@(isAr ? "en" : "ar")" />
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            <button type="submit" class="language">@(isAr ? "English" : "العربية")</button>
+        </form>
+    </div>
+    <form asp-action="Register" method="post" class="card p-4">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3"><label asp-for="ComplexName" class="form-label"></label><input asp-for="ComplexName" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="ComplexCode" class="form-label"></label><input asp-for="ComplexCode" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="TimeZoneId" class="form-label"></label><input asp-for="TimeZoneId" class="form-control" /><div class="form-text">@L["e.g. Africa/Cairo (Linux/macOS) or Egypt Standard Time (Windows)."]</div></div>
+        <div class="mb-3"><label asp-for="OwnerUsername" class="form-label"></label><input asp-for="OwnerUsername" class="form-control" autocomplete="username" /></div>
+        <div class="mb-3"><label asp-for="OwnerPassword" class="form-label"></label><input asp-for="OwnerPassword" class="form-control" autocomplete="new-password" /></div>
+        <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /></div>
+        <div><button class="primary">@L["Create"]</button> <a asp-action="Login" class="btn btn-link">@L["Back"]</a></div>
+    </form>
+</div>

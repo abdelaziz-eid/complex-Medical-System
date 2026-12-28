@@ -1,0 +1,14 @@
+@model List<DoctorAvailability>
+@{ ViewData["Title"] = L["My availability"].Value; var booked = (Dictionary<DateTime, int>)ViewBag.BookedPerDay; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["My availability"]</h1><a asp-action="Create" class="btn btn-primary">@L["Declare availability"]</a></div>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Date"]</th><th>@L["Booked shifts"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr><td>@a.AvailableDate.ToString("yyyy-MM-dd (dddd)")</td><td>@booked.GetValueOrDefault(a.AvailableDate)</td>
+            <td><form asp-action="Cancel" asp-route-id="@a.AvailabilityId" method="post" data-confirm="@L["Withdraw this availability?"]"><button class="btn btn-sm btn-outline-danger">@L["Withdraw"]</button></form></td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["You have not declared any upcoming availability."]</p></div> }

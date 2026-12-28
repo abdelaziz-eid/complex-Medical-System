@@ -1,0 +1,27 @@
+@model List<AppointmentRow>
+@{ ViewData["Title"] = L["My appointments"].Value; var day = (DateTime)ViewBag.Date; }
+<h1 class="h3 mb-3">@L["My appointments"]</h1>
+<form method="get" class="row g-2 mb-3"><div class="col-auto"><input type="date" name="date" class="form-control" value="@day.ToString("yyyy-MM-dd")" /></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Show"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Time"]</th><th>@L["Number"]</th><th>@L["Patient"]</th><th>@L["Clinic"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@Me.Local(a.Start, "HH:mm") - @Me.Local(a.End, "HH:mm")</td><td>@a.Number</td>
+            <td><a asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td><td>@a.ClinicName</td>
+            <td><span class="badge @(a.Status == "Booked" ? "bg-primary" : a.Status == "Completed" ? "bg-success" : "bg-secondary")">@L[a.Status]</span></td>
+            <td class="d-flex gap-1">
+                @if (a.Status == "Booked")
+                {
+                    <a asp-action="Complete" asp-route-id="@a.AppointmentId" class="btn btn-sm btn-success">@L["Complete"]</a>
+                    <a asp-action="Reschedule" asp-route-id="@a.AppointmentId" class="btn btn-sm btn-outline-secondary">@L["Reschedule"]</a>
+                    <form asp-action="NoShow" asp-route-id="@a.AppointmentId" asp-route-date="@day.ToString("yyyy-MM-dd")" method="post" data-confirm="@L["Mark as no-show?"]"><button class="btn btn-sm btn-outline-secondary">@L["No-show"]</button></form>
+                    <form asp-action="Cancel" asp-route-id="@a.AppointmentId" asp-route-date="@day.ToString("yyyy-MM-dd")" method="post" data-confirm="@L["Cancel this appointment?"]"><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No appointments on this day."]</p></div> }

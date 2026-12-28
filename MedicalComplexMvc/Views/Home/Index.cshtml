@@ -1,0 +1,94 @@
+@model DashboardVm
+@{
+    ViewData["Title"] = L["Overview"].Value;
+    var isDoctor = Me.Role == Roles.Doctor;
+    var max = Math.Max(1, Model.Week.Max(b => b.Scheduled));
+    string Initials(string n) => string.Concat(n.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+}
+<section class="page-intro">
+    <div>
+        <span class="eyebrow">@Me.Today().ToString("dddd, d MMMM yyyy").ToUpper()</span>
+        <h1>@L["Good day, {0}", Me.DisplayName]</h1>
+        <p>@L["Here is what is happening at {0} today.", Me.ComplexName]</p>
+    </div>
+    @if (isDoctor) { <a class="primary" asp-controller="Patients" asp-action="Create">@Icons.Svg("plus", 17) @L["Add patient"]</a> }
+    else { <a class="primary" asp-controller="Shifts" asp-action="Create">@Icons.Svg("plus", 17) @L["New shift"]</a> }
+</section>
+
+<section class="stat-grid">
+    <article class="card stat-card"><div class="metric-icon teal">@Icons.Svg("users", 20)</div><div class="stat-copy"><span>@L["Total patients"]</span><strong>@Model.Patients</strong><small>@L["registered in your complex"]</small></div></article>
+    <article class="card stat-card"><div class="metric-icon blue">@Icons.Svg("doctor", 20)</div><div class="stat-copy"><span>@L["Active doctors"]</span><strong>@Model.Doctors</strong><small>@L["currently active"]</small></div></article>
+    <article class="card stat-card"><div class="metric-icon purple">@Icons.Svg("calendar", 20)</div><div class="stat-copy"><span>@L["Today's appointments"]</span><strong>@Model.TodayScheduled</strong><small>@L["{0} still to be seen", Model.TodayBooked]</small></div></article>
+    <article class="card stat-card"><div class="metric-icon amber">@Icons.Svg("check", 20)</div><div class="stat-copy"><span>@L["Completed today"]</span><strong>@Model.TodayCompleted</strong><small class="positive">@L["{0} cancelled", Model.TodayCancelled]</small></div></article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="card chart-card">
+        <div class="section-head">
+            <div><h3>@L["Appointment overview"]</h3><p>@L["Last 7 days"]</p></div>
+            @if (isDoctor) { <a class="text-button" asp-controller="Appointments" asp-action="Index">@L["View appointments"] <span class="flip">@Icons.Svg("arrow", 14)</span></a> }
+        </div>
+        <div class="chart-legend"><span><i class="teal-bg"></i>@L["Completed"]</span><span><i class="blue-bg"></i>@L["Scheduled"]</span></div>
+        @if (Model.Week.All(b => b.Scheduled == 0)) { <p class="empty-note">@L["No appointments in the last 7 days."]</p> }
+        else
+        {
+            <div class="bar-chart">
+                @foreach (var b in Model.Week)
+                {
+                    <div class="bar-col"><div class="bars"><i style="height:@(b.Scheduled * 100 / max)%" title="@b.Scheduled"></i><b style="height:@(b.Completed * 100 / max)%" title="@b.Completed"></b></div><span>@b.Label</span></div>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="card upcoming-card">
+        <div class="section-head"><div><h3>@L["Upcoming appointments"]</h3></div></div>
+        <div class="appointment-list">
+            @foreach (var u in Model.Upcoming)
+            {
+                <div class="appointment-item">
+                    <div class="appointment-time"><strong>@Me.Local(u.Start, "HH:mm")</strong><small>@Me.Local(u.Start, "d MMM")</small></div>
+                    <i></i>
+                    <div><strong>@(isDoctor ? u.PatientName : u.DoctorName)</strong><small>@(isDoctor ? u.ClinicName : u.ClinicName)</small></div>
+                </div>
+            }
+            @if (Model.Upcoming.Count == 0) { <p class="empty-note">@L["No upcoming appointments."]</p> }
+        </div>
+    </article>
+
+    @if (isDoctor)
+    {
+        <article class="card activity-card">
+            <div class="section-head"><div><h3>@L["Recent visits"]</h3></div><a class="text-button" asp-controller="Visits" asp-action="Index">@L["View all"]</a></div>
+            <div class="activity-list">
+                @foreach (var v in Model.RecentVisits)
+                {
+                    <a class="activity-item" asp-controller="Patients" asp-action="Details" asp-route-id="@v.PatientId">
+                        <span class="avatar small">@Initials(v.PatientName)</span>
+                        <span><strong>@v.PatientName</strong></span><time>@Me.Local(v.When, "d MMM, HH:mm")</time>
+                    </a>
+                }
+                @if (Model.RecentVisits.Count == 0) { <p class="empty-note">@L["No recorded visits yet."]</p> }
+            </div>
+        </article>
+    }
+
+    <article class="card departments-card">
+        <div class="section-head"><div><h3>@L["Clinic performance"]</h3><p>@L["This month"]</p></div></div>
+        @if (Model.ClinicPerformance.Count == 0) { <p class="empty-note">@L["No appointments this month yet."]</p> }
+        else
+        {
+            <div class="department-list">
+                @foreach (var c in Model.ClinicPerformance)
+                {
+                    var pct = c.Total == 0 ? 0 : c.Done * 100 / c.Total;
+                    <div class="department">
+                        <div><strong>@c.Name</strong><span>@pct%</span></div>
+                        <div class="progress-bar-line"><i style="width:@pct%"></i></div>
+                        <small>@L["{0} of {1} appointments completed", c.Done, c.Total]</small>
+                    </div>
+                }
+            </div>
+        }
+    </article>
+</section>

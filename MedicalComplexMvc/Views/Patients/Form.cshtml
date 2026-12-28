@@ -1,0 +1,19 @@
+@model Patient
+@{ var isNew = Model.PatientId == 0; ViewData["Title"] = isNew ? L["Register patient"].Value : L["Edit patient"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.PatientId)" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="Gender" class="form-label"></label><select asp-for="Gender" class="form-select"><option value="Male">@L["Male"]</option><option value="Female">@L["Female"]</option></select></div>
+    </div>
+    <div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="MedicalHistory" class="form-label"></label><textarea asp-for="MedicalHistory" rows="4" class="form-control"></textarea>
+        <div class="form-text">@L["Chronic diseases, previous surgeries, allergies..."]</div></div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

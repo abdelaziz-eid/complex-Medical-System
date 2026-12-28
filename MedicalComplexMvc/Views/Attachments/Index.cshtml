@@ -1,0 +1,15 @@
+@model List<MedicalAttachment>
+@{ var patient = (Patient)ViewBag.Patient; ViewData["Title"] = L["Attachments"].Value; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Attachments of {0}", patient.FullName]</h1><a asp-action="Upload" asp-route-patientId="@patient.PatientId" class="btn btn-primary">@L["Upload"]</a></div>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["File"]</th><th>@L["Category"]</th><th>@L["Size"]</th><th>@L["Uploaded"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var f in Model)
+    {
+        <tr><td><a asp-action="Download" asp-route-id="@f.AttachmentId">@f.FileName</a></td><td>@L[f.FileType]</td><td>@(f.SizeBytes / 1024) KB</td><td>@Me.Local(f.UploadedAt)</td>
+            <td><form asp-action="Delete" asp-route-id="@f.AttachmentId" method="post" data-confirm="@L["Remove this attachment?"]"><button class="btn btn-sm btn-outline-danger">@L["Remove"]</button></form></td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No attachments."]</p></div> }
+<a asp-controller="Patients" asp-action="Details" asp-route-id="@patient.PatientId" class="btn btn-link">@L["Back to patient"]</a>

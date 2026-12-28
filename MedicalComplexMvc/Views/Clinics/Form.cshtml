@@ -1,0 +1,22 @@
+@model Clinic
+@{ ViewData["Title"] = Model.ClinicId == 0 ? L["New clinic"].Value : L["Edit clinic"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.ClinicId == 0 ? "Create" : "Edit")" asp-route-id="@(Model.ClinicId == 0 ? (int?)null : Model.ClinicId)" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-8 mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger"></span></div>
+    </div>
+    <div class="mb-3"><label asp-for="Specialty" class="form-label"></label><input asp-for="Specialty" class="form-control" /><span asp-validation-for="Specialty" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="MaxDoctors" class="form-label"></label><input asp-for="MaxDoctors" class="form-control" /><span asp-validation-for="MaxDoctors" class="text-danger"></span></div>
+        <div class="col mb-3"><label asp-for="MaxShiftsPerDay" class="form-label"></label><input asp-for="MaxShiftsPerDay" class="form-control" /><span asp-validation-for="MaxShiftsPerDay" class="text-danger"></span></div>
+    </div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="OpeningDate" class="form-label"></label><input asp-for="OpeningDate" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="ClosingDate" class="form-label"></label><input asp-for="ClosingDate" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select"><option value="Active">@L["Active"]</option><option value="Inactive">@L["Inactive"]</option></select></div>
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

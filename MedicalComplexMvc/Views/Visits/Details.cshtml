@@ -1,0 +1,11 @@
+@model MedicalVisit
+@{ ViewData["Title"] = L["Visit"].Value; }
+<h1 class="h3 mb-3">@L["Visit of {0}", Model.Patient?.FullName ?? ""]</h1>
+<dl class="row">
+    <dt class="col-sm-2">@L["Date"]</dt><dd class="col-sm-10">@Me.Local(Model.VisitDateTime)</dd>
+    <dt class="col-sm-2">@L["Doctor"]</dt><dd class="col-sm-10">@Model.Doctor?.FullName</dd>
+    <dt class="col-sm-2">@L["Diagnosis"]</dt><dd class="col-sm-10" style="white-space: pre-wrap">@Model.Diagnosis</dd>
+    <dt class="col-sm-2">@L["Treatment"]</dt><dd class="col-sm-10" style="white-space: pre-wrap">@Model.Treatment</dd>
+</dl>
+@if (Model.DoctorId == Me.DoctorId) { <a asp-action="Edit" asp-route-id="@Model.VisitId" class="btn btn-outline-primary">@L["Amend"]</a> }
+<a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-link">@L["Patient file"]</a>

@@ -1,0 +1,20 @@
+@model List<Shift>
+@{ ViewData["Title"] = L["My shifts"].Value; var available = (List<Shift>)ViewBag.Available; }
+<h1 class="h3 mb-3">@L["My upcoming shifts"]</h1>
+<table class="table table-striped align-middle mb-5">
+    <thead><tr><th>@L["Clinic"]</th><th>@L["Start"]</th><th>@L["End"]</th><th>@L["Minutes/visit"]</th></tr></thead>
+    <tbody>@foreach (var s in Model) { <tr><td>@s.Clinic?.Name</td><td>@Me.Local(s.StartDateTime)</td><td>@Me.Local(s.EndDateTime, "HH:mm")</td><td>@s.ConsultationDurationMinutes</td></tr> }</tbody>
+</table>
+@if (!Model.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["You have not booked any upcoming shifts."]</p></div> }
+<h2 class="h4 mb-3">@L["Available shifts in my clinic"]</h2>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Clinic"]</th><th>#</th><th>@L["Start"]</th><th>@L["End"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in available)
+    {
+        <tr><td>@s.Clinic?.Name</td><td>@s.ShiftNumber</td><td>@Me.Local(s.StartDateTime)</td><td>@Me.Local(s.EndDateTime, "HH:mm")</td>
+            <td><form asp-action="Book" asp-route-id="@s.ShiftId" method="post" data-confirm="@L["Book this shift?"]"><button class="btn btn-sm btn-primary">@L["Book"]</button></form></td></tr>
+    }
+    </tbody>
+</table>
+@if (!available.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No shifts are available to book right now."]</p></div> }

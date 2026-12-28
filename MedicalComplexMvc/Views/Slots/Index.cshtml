@@ -1,0 +1,25 @@
+@model List<SlotRow>
+@{ ViewData["Title"] = L["My slots"].Value; var day = (DateTime)ViewBag.Date; }
+<h1 class="h3 mb-3">@L["My appointment slots"]</h1>
+<form method="get" class="row g-2 mb-3"><div class="col-auto"><input type="date" name="date" class="form-control" value="@day.ToString("yyyy-MM-dd")" /></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Show"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Time"]</th><th>@L["Clinic"]</th><th>@L["State"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td>@Me.Local(s.Start, "HH:mm") - @Me.Local(s.End, "HH:mm")</td><td>@s.ClinicName</td>
+            <td><span class="badge @(s.State == "Free" ? "bg-success" : s.State == "Booked" ? "bg-primary" : "bg-secondary")">@L[s.State]</span></td>
+            <td>
+                @if (s.State != "Booked")
+                {
+                    <form asp-action="SetBlocked" asp-route-id="@s.SlotId" method="post">
+                        <input type="hidden" name="blocked" value="@((!s.IsBlocked).ToString().ToLowerInvariant())" />
+                        <input type="hidden" name="date" value="@day.ToString("yyyy-MM-dd")" />
+                        <button class="btn btn-sm btn-outline-secondary">@(s.IsBlocked ? "Unblock" : "Block")</button>
+                    </form>
+                }
+            </td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No slots on this day. Book a shift first and its slots are generated."]</p></div> }

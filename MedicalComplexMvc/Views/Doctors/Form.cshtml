@@ -1,0 +1,38 @@
+@model Doctor
+@{ ViewData["Title"] = Model.DoctorId == 0 ? L["New doctor"].Value : L["Edit doctor"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.DoctorId == 0 ? "Create" : "Edit")" asp-route-id="@(Model.DoctorId == 0 ? (int?)null : Model.DoctorId)" method="post" class="col-md-8">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="Specialty" class="form-label"></label><input asp-for="Specialty" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="YearsOfExperience" class="form-label"></label><input asp-for="YearsOfExperience" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label asp-for="SpecialtyDescription" class="form-label"></label><textarea asp-for="SpecialtyDescription" rows="2" class="form-control"></textarea></div>
+    <div class="mb-3"><label asp-for="Education" class="form-label"></label><input asp-for="Education" class="form-control" /></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="LicenseNumber" class="form-label"></label><input asp-for="LicenseNumber" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="LicenseIssueDate" class="form-label"></label><input asp-for="LicenseIssueDate" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="LicenseExpiryDate" class="form-label"></label><input asp-for="LicenseExpiryDate" type="date" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="EmploymentStartDate" class="form-label"></label><input asp-for="EmploymentStartDate" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="EmploymentEndDate" class="form-label"></label><input asp-for="EmploymentEndDate" type="date" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select"><option value="Active">@L["Active"]</option><option value="Inactive">@L["Inactive"]</option></select></div>
+    @if (Model.DoctorId == 0)
+    {
+        <hr /><h2 class="h6">@L["Sign-in account"]</h2>
+        <div class="row">
+            <div class="col mb-3"><label class="form-label">@L["Username"]</label><input name="Username" class="form-control" autocomplete="off" required /></div>
+            <div class="col mb-3"><label class="form-label">@L["Password (min 10 characters)"]</label><input name="Password" type="password" class="form-control" autocomplete="new-password" required minlength="10" /></div>
+        </div>
+    }
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

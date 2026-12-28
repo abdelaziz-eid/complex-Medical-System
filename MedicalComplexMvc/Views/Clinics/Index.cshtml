@@ -1,0 +1,23 @@
+@model PagedList<Clinic>
+@{ ViewData["Title"] = L["Clinics"].Value; var counts = (Dictionary<int, int>)ViewBag.DoctorCounts; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Clinics"]</h1><a asp-action="Create" class="btn btn-primary">@L["New clinic"]</a></div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-4"><input name="q" class="form-control" placeholder="@L["Name, code or specialty"]" value="@ViewBag.Q" /></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Search"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Name"]</th><th>@L["Code"]</th><th>@L["Specialty"]</th><th>@L["Doctors"]</th><th>@L["Shifts/day"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Items)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@c.ClinicId">@c.Name</a></td><td>@c.Code</td><td>@c.Specialty</td>
+            <td>@(counts.GetValueOrDefault(c.ClinicId)) / @c.MaxDoctors</td><td>@c.MaxShiftsPerDay</td>
+            <td><span class="badge @(c.Status == "Active" ? "bg-success" : "bg-secondary")">@L[c.Status]</span></td>
+            <td class="d-flex gap-1">
+                <a asp-action="Edit" asp-route-id="@c.ClinicId" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                <form asp-action="Delete" asp-route-id="@c.ClinicId" method="post" data-confirm="@L["Delete this clinic?"]"><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No clinics found."]</p></div> }
+<partial name="_Pager" model="Model" />

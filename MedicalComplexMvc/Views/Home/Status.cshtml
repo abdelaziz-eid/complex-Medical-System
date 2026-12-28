@@ -1,0 +1,12 @@
+@{
+    var code = (int)(ViewBag.Code ?? 500);
+    Layout = Me.IsAuthenticated ? "_Layout" : "_AuthLayout";
+    var title = code == 404 ? L["Page not found"].Value : code == 403 ? L["Access denied"].Value : L["Something went wrong"].Value;
+    ViewData["Title"] = title;
+}
+<div class="empty-state error-state">
+    <strong class="code">@code</strong>
+    <h1>@title</h1>
+    <p>@(code == 404 ? L["The page you are looking for does not exist."] : code == 403 ? L["You do not have access to this page."] : L["The request could not be completed. Please try again; if the problem persists contact your administrator."])</p>
+    <a class="primary" asp-controller="Home" asp-action="Index">@L["Back to dashboard"]</a>
+</div>

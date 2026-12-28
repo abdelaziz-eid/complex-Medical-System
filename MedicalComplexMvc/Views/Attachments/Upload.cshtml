@@ -1,0 +1,9 @@
+@{ var patient = (Patient)ViewBag.Patient; ViewData["Title"] = L["Upload attachment"].Value; }
+<h1 class="h3 mb-3">@L["Upload for {0}", patient.FullName]</h1>
+<form asp-action="Upload" asp-route-patientId="@patient.PatientId" method="post" enctype="multipart/form-data" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label class="form-label">@L["File (PDF, PNG, JPG or DICOM, max 10 MB)"]</label><input type="file" name="file" class="form-control" required /></div>
+    <div class="mb-3"><label class="form-label">@L["Category"]</label><select name="fileType" asp-items="(SelectList)ViewBag.Categories" class="form-select"></select></div>
+    <div class="mb-3"><label class="form-label">@L["Related visit (optional)"]</label><select name="visitId" asp-items="(SelectList)ViewBag.Visits" class="form-select"><option value="">@L["None"]</option></select></div>
+    <button class="btn btn-primary">@L["Upload"]</button> <a asp-action="Index" asp-route-patientId="@patient.PatientId" class="btn btn-link">@L["Cancel"]</a>
+</form>

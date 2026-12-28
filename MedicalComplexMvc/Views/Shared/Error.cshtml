@@ -1,0 +1,11 @@
+@{
+    Layout = Me.IsAuthenticated ? "_Layout" : "_AuthLayout";
+    ViewData["Title"] = L["Something went wrong"].Value;
+}
+<div class="empty-state error-state">
+    @Icons.Svg("shield", 34)
+    <h1>@L["Something went wrong"]</h1>
+    <p>@L["The request could not be completed. Please try again; if the problem persists contact your administrator."]</p>
+    <p class="small">@L["Request id: {0}", System.Diagnostics.Activity.Current?.Id ?? Context.TraceIdentifier]</p>
+    <a class="primary" asp-controller="Home" asp-action="Index">@L["Back to dashboard"]</a>
+</div>

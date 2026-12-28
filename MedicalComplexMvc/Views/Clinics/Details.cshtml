@@ -1,0 +1,12 @@
+@model Clinic
+@{ ViewData["Title"] = Model.Name; var doctors = (List<DoctorLine>)ViewBag.Doctors; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@Model.Name <small class="text-muted">@Model.Code</small></h1><a asp-action="Edit" asp-route-id="@Model.ClinicId" class="btn btn-primary">@L["Edit"]</a></div>
+<dl class="row">
+    <dt class="col-sm-3">@L["Specialty"]</dt><dd class="col-sm-9">@Model.Specialty</dd>
+    <dt class="col-sm-3">@L["Description"]</dt><dd class="col-sm-9">@(Model.Description ?? "-")</dd>
+    <dt class="col-sm-3">@L["Capacity"]</dt><dd class="col-sm-9">@L["{0} doctors, {1} shifts per day", Model.MaxDoctors, Model.MaxShiftsPerDay]</dd>
+    <dt class="col-sm-3">@L["Status"]</dt><dd class="col-sm-9">@L[Model.Status]</dd>
+</dl>
+<h2 class="h5">@L["Assigned doctors"]</h2>
+<ul>@foreach (var d in doctors) { <li>@d.FullName - @d.Specialty (@d.ConsultationDurationMinutes @L["Minutes/visit"])</li> }</ul>
+<a asp-action="Index" class="btn btn-link">@L["Back"]</a>

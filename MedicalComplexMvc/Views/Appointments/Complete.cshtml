@@ -1,0 +1,12 @@
+@model CompleteForm
+@{ ViewData["Title"] = L["Complete appointment"].Value; var a = Model.Appointment!; }
+<h1 class="h3 mb-3">@L["Complete appointment"]</h1>
+<p><strong>@a.Number</strong> - @a.PatientName - @a.DoctorName, @Me.Local(a.Start) (@a.ClinicName)
+    <a asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId" class="ms-2">@L["Review patient history"]</a></p>
+<form asp-action="Complete" method="post" class="col-md-8">
+    <input type="hidden" asp-for="AppointmentId" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Diagnosis" class="form-label"></label><textarea asp-for="Diagnosis" rows="4" class="form-control"></textarea></div>
+    <div class="mb-3"><label asp-for="Treatment" class="form-label"></label><textarea asp-for="Treatment" rows="4" class="form-control"></textarea></div>
+    <button class="btn btn-success">@L["Save visit and complete"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

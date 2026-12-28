@@ -1,0 +1,17 @@
+@model PagedList<MedicalVisit>
+@{ ViewData["Title"] = L["My visits"].Value; }
+<h1 class="h3 mb-3">@L["My medical visits"]</h1>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Date"]</th><th>@L["Patient"]</th><th>@L["Diagnosis"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model.Items)
+    {
+        <tr><td>@Me.Local(v.VisitDateTime)</td><td><a asp-controller="Patients" asp-action="Details" asp-route-id="@v.PatientId">@v.Patient?.FullName</a></td>
+            <td>@(v.Diagnosis.Length > 80 ? v.Diagnosis[..80] + "..." : v.Diagnosis)</td>
+            <td class="d-flex gap-1"><a asp-action="Details" asp-route-id="@v.VisitId" class="btn btn-sm btn-outline-primary">@L["Open"]</a>
+                <a asp-action="Edit" asp-route-id="@v.VisitId" class="btn btn-sm btn-outline-secondary">@L["Amend"]</a></td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No visits yet. Complete an appointment to record one."]</p></div> }
+<partial name="_Pager" model="Model" />

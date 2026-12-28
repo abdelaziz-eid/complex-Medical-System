@@ -1,0 +1,17 @@
+@model PagedList<Patient>
+@{ ViewData["Title"] = L["Patients"].Value; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Patients"]</h1><a asp-action="Create" class="btn btn-primary">@L["Register patient"]</a></div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-5"><input name="q" class="form-control" placeholder="@L["Name, phone or patient number"]" value="@ViewBag.Q" /></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Search"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Number"]</th><th>@L["Name"]</th><th>@L["Phone"]</th><th>@L["Birth date"]</th><th>@L["Gender"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Items)
+    {
+        <tr><td>@p.PatientNumber</td><td>@p.FullName</td><td>@p.Phone</td><td>@p.DateOfBirth.ToString("yyyy-MM-dd")</td><td>@L[p.Gender]</td>
+            <td class="d-flex gap-1"><a asp-action="Details" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-primary">@L["Open"]</a>
+                <a asp-action="Edit" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-secondary">@L["Edit"]</a></td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No patients found."]</p></div> }
+<partial name="_Pager" model="Model" />

@@ -1,0 +1,13 @@
+@model GenerateForm
+@{ ViewData["Title"] = L["Generate shifts"].Value; }
+<h1 class="h3 mb-3">@L["Generate shifts from weekly templates"]</h1>
+<div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["Creates one shift per matching active template and day. Shifts that already exist are not duplicated, and a clinic never exceeds its maximum shifts per day."]</p></div>
+<form asp-action="Generate" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="From" class="form-label"></label><input asp-for="From" type="date" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="To" class="form-label"></label><input asp-for="To" type="date" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label asp-for="ClinicId" class="form-label"></label><select asp-for="ClinicId" asp-items="(SelectList)ViewBag.Clinics" class="form-select"><option value="">@L["All clinics"]</option></select></div>
+    <button class="btn btn-success">@L["Generate"]</button> <a asp-action="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

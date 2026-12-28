@@ -1,0 +1,10 @@
+@model MedicalVisit
+@{ ViewData["Title"] = L["Amend visit"].Value; }
+<h1 class="h3 mb-3">@L["Amend visit of {0}", Model.Patient?.FullName ?? ""]</h1>
+<div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["The patient, doctor, appointment and date of a visit can never change; visits cannot be deleted."]</p></div>
+<form asp-action="Edit" asp-route-id="@Model.VisitId" method="post" class="col-md-8">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Diagnosis" class="form-label"></label><textarea asp-for="Diagnosis" rows="4" class="form-control"></textarea></div>
+    <div class="mb-3"><label asp-for="Treatment" class="form-label"></label><textarea asp-for="Treatment" rows="4" class="form-control"></textarea></div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-action="Details" asp-route-id="@Model.VisitId" class="btn btn-link">@L["Cancel"]</a>
+</form>

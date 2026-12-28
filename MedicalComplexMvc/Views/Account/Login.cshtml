@@ -1,0 +1,43 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = L["Sign in"].Value;
+    var isAr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<main class="login-page">
+    <section class="login-visual">
+        <div class="visual-orb one"></div><div class="visual-orb two"></div>
+        <div class="login-brand"><div class="brand-mark light">@Icons.Svg("heart")</div><span><strong>Medical Complex</strong><small>@L["MEDICAL COMPLEX"]</small></span></div>
+        <div class="visual-copy">
+            <span>@L["CONNECTED CARE PLATFORM"]</span>
+            <h1>@L["Smarter care, better outcomes."]</h1>
+            <p>@L["One secure workspace connecting your clinical team, patients, and operations."]</p>
+        </div>
+        <div class="secure-note">@Icons.Svg("shield", 22)<span><strong>@L["Secure sign-in"]</strong><small>@L["Protected sessions and rate-limited sign-in attempts"]</small></span></div>
+    </section>
+    <section class="login-form-wrap">
+        <form asp-controller="Language" asp-action="Set" method="post">
+            <input type="hidden" name="culture" value="@(isAr ? "en" : "ar")" />
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            <button type="submit" class="lang-switch">@(isAr ? "English" : "العربية")</button>
+        </form>
+        <form asp-action="Login" method="post" class="login-form">
+            <div class="mobile-brand"><div class="brand-mark">@Icons.Svg("heart")</div><strong>Medical Complex</strong></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <span class="eyebrow">@L["WELCOME BACK"]</span>
+            <h2>@L["Sign in to your workspace"]</h2>
+            <p>@L["Enter your credentials to access the portal."]</p>
+            <div asp-validation-summary="All" class="text-danger small"></div>
+            <label class="fl" asp-for="ComplexCode"></label>
+            <div class="input-wrap">@Icons.Svg("shield", 18)<input asp-for="ComplexCode" autocomplete="organization" /></div>
+            <label class="fl" asp-for="Role"></label>
+            <div class="input-wrap">@Icons.Svg("doctor", 18)<select asp-for="Role"><option value="Doctor">@L["Doctor"]</option><option value="Owner">@L["Complex owner"]</option></select></div>
+            <label class="fl" asp-for="Username"></label>
+            <div class="input-wrap">@Icons.Svg("users", 18)<input asp-for="Username" autocomplete="username" /></div>
+            <label class="fl" asp-for="Password"></label>
+            <div class="input-wrap">@Icons.Svg("lock", 18)<input asp-for="Password" autocomplete="current-password" /><button type="button" data-toggle-password="Password" aria-label="Show password">@Icons.Svg("eye", 18)</button></div>
+            <button class="login-submit" type="submit">@L["Sign in securely"]<span class="flip">@Icons.Svg("arrow")</span></button>
+            @if (ViewBag.RegistrationEnabled == true) { <p class="text-center mt-4 mb-0"><a asp-action="Register">@L["Create a new medical complex"]</a></p> }
+        </form>
+    </section>
+</main>

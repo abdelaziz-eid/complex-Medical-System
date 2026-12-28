@@ -1,0 +1,24 @@
+@model PagedList<Doctor>
+@{ ViewData["Title"] = L["Doctors"].Value; var clinics = (Dictionary<int, string>)ViewBag.Clinics; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Doctors"]</h1><a asp-action="Create" class="btn btn-primary">@L["New doctor"]</a></div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-4"><input name="q" class="form-control" placeholder="@L["Name, specialty or phone"]" value="@ViewBag.Q" /></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Search"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Name"]</th><th>@L["Specialty"]</th><th>@L["Phone"]</th><th>@L["Status"]</th><th>@L["Current clinic"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Items)
+    {
+        <tr>
+            <td>@d.FullName</td><td>@d.Specialty</td><td>@d.Phone</td><td>@L[d.Status]</td>
+            <td>@(clinics.TryGetValue(d.DoctorId, out var clinic) ? clinic : L["Not assigned"].Value)</td>
+            <td class="d-flex gap-1">
+                <a asp-action="Edit" asp-route-id="@d.DoctorId" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                <a asp-action="Account" asp-route-id="@d.DoctorId" class="btn btn-sm btn-outline-secondary">@L["Account"]</a>
+                @if (!clinics.ContainsKey(d.DoctorId)) { <a asp-controller="Assignments" asp-action="Create" asp-route-doctorId="@d.DoctorId" class="btn btn-sm btn-outline-success">@L["Assign"]</a> }
+                <form asp-action="Delete" asp-route-id="@d.DoctorId" method="post" data-confirm="@L["Delete this doctor?"]"><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No doctors found."]</p></div> }
+<partial name="_Pager" model="Model" />

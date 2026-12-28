@@ -1,0 +1,32 @@
+@model PagedList<Shift>
+@{ ViewData["Title"] = L["Shifts"].Value; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Shifts"]</h1>
+    <div class="d-flex gap-2"><a asp-action="Generate" class="btn btn-outline-success">@L["Generate from templates"]</a><a asp-action="Create" class="btn btn-primary">@L["New shift"]</a></div></div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input type="date" name="from" class="form-control" value="@(((DateTime)ViewBag.From).ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-auto"><input type="date" name="to" class="form-control" value="@(((DateTime)ViewBag.To).ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-auto"><select name="clinicId" asp-items="(SelectList)ViewBag.Clinics" class="form-select"><option value="">@L["All clinics"]</option></select></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Clinic"]</th><th>#</th><th>@L["Start"]</th><th>@L["End"]</th><th>@L["Status"]</th><th>@L["Doctor"]</th><th>@L["Min/visit"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Items)
+    {
+        <tr>
+            <td>@s.Clinic?.Name</td><td>@s.ShiftNumber</td><td>@Me.Local(s.StartDateTime)</td><td>@Me.Local(s.EndDateTime, "HH:mm")</td>
+            <td><span class="badge @(s.Status == "Booked" ? "bg-success" : s.Status == "Available" ? "bg-info" : "bg-secondary")">@L[s.Status]</span></td>
+            <td>@(s.Assignment?.Doctor?.FullName ?? "-")</td><td>@(s.ConsultationDurationMinutes?.ToString() ?? "-")</td>
+            <td class="d-flex gap-1">
+                @if (s.Status == "Available") { <a asp-action="Edit" asp-route-id="@s.ShiftId" class="btn btn-sm btn-outline-primary">@L["Edit"]</a> }
+                @if (s.Status != "Cancelled")
+                {
+                    <form asp-action="Cancel" asp-route-id="@s.ShiftId" method="post" data-confirm="@L["Cancel this shift?"]"><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No shifts in this period."]</p></div> }
+<partial name="_Pager" model="Model" />

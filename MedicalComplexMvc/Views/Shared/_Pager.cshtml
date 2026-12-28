@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Routing
+@model IPaged
+@if (Model.TotalPages > 1)
+{
+    var route = ViewContext.RouteData.Values;
+    string Link(int page)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var kv in Context.Request.Query) values[kv.Key] = kv.Value.ToString();
+        values["page"] = page;
+        return Url.Action(route["action"]?.ToString(), route["controller"]?.ToString(), values)!;
+    }
+    <nav class="d-flex gap-2 align-items-center">
+        @if (Model.Page > 1) { <a class="btn btn-sm btn-outline-secondary" href="@Link(Model.Page - 1)">@L["Previous"]</a> }
+        <span class="text-muted">@L["Page {0} of {1} ({2} records)", Model.Page, Model.TotalPages, Model.Total]</span>
+        @if (Model.Page < Model.TotalPages) { <a class="btn btn-sm btn-outline-secondary" href="@Link(Model.Page + 1)">@L["Next"]</a> }
+    </nav>
+}

@@ -1,0 +1,24 @@
+@model PagedList<ShiftTemplate>
+@{ ViewData["Title"] = L["Shift templates"].Value; var days = Enumerable.Range(0, 7).Select(i => System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName((DayOfWeek)i)).ToArray(); }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">@L["Weekly shift templates"]</h1>
+    <div class="d-flex gap-2"><a asp-controller="Shifts" asp-action="Generate" class="btn btn-outline-success">@L["Generate shifts"]</a><a asp-action="Create" class="btn btn-primary">@L["New template"]</a></div></div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-4"><select name="clinicId" asp-items="(SelectList)ViewBag.Clinics" class="form-select"><option value="">@L["All clinics"]</option></select></div><div class="col-auto"><button class="btn btn-outline-secondary">@L["Filter"]</button></div></form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>@L["Clinic"]</th><th>@L["Day"]</th><th>@L["Start"]</th><th>@L["End"]</th><th>@L["Effective"]</th><th>@L["Active"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var t in Model.Items)
+    {
+        <tr>
+            <td>@t.Clinic?.Name</td><td>@days[t.DayOfWeek]</td><td>@t.StartTime.ToString(@"hh\:mm")</td><td>@t.EndTime.ToString(@"hh\:mm")</td>
+            <td>@t.EffectiveFrom.ToString("yyyy-MM-dd") - @(t.EffectiveTo?.ToString("yyyy-MM-dd") ?? "open")</td>
+            <td>@(t.IsActive ? L["Yes"].Value : L["No"].Value)</td>
+            <td class="d-flex gap-1">
+                <a asp-action="Edit" asp-route-id="@t.ShiftTemplateId" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                <form asp-action="Delete" asp-route-id="@t.ShiftTemplateId" method="post" data-confirm="@L["Delete this template?"]"><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <div class="empty-state">@Icons.Svg("clipboard", 26)<p>@L["No templates."]</p></div> }
+<partial name="_Pager" model="Model" />

@@ -1,0 +1,13 @@
+@model RelatedPerson
+@{ var isNew = Model.RelatedPersonId == 0; ViewData["Title"] = isNew ? L["Add contact person"].Value : L["Edit contact person"].Value; }
+<h1 class="h3 mb-3">@ViewData["Title"] <small class="text-muted">@ViewBag.PatientName</small></h1>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.RelatedPersonId)" asp-route-patientId="@(isNew ? Model.PatientId : (int?)null)" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col mb-3"><label asp-for="Relationship" class="form-label"></label><input asp-for="Relationship" class="form-control" placeholder="@L["Mother, Spouse..."]" /></div>
+    </div>
+    <div class="mb-3"><label asp-for="RelationType" class="form-label"></label><select asp-for="RelationType" class="form-select"><option value="Guardian">@L["Guardian"]</option><option value="EmergencyContact">@L["EmergencyContact"]</option></select></div>
+    <button class="btn btn-primary">@L["Save"]</button> <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-link">@L["Cancel"]</a>
+</form>
